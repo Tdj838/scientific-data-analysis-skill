@@ -172,10 +172,13 @@ inkscape "$svg" --export-filename="$png" --export-width=1600 || \
 python3 "$SKILL_DIR/scripts/svg_to_png.py" "$svg" "$png"
 ```
 
-`svg_to_png.py` 会再尝试 cairosvg / Playwright 等；若全部不可用，脚本如实报错。此时**不要**用生图模型
-重画一遍来冒充 SVG 的栅格化（会丢内容）；应在 `result.json` 的 `uncertainty` 写明「PNG 未能生成」，
-SVG 仍是完整交付物。仅当案例**明确要求**用生图模型出图时，才按 `references/style-system.md` 的
-「生图模型用法」补一张标注为 `model-generated` 的 PNG，并在 `verification` 记录「SVG 为内容事实来源」。
+`svg_to_png.py` 会再尝试 cairosvg / Playwright 等；若全部不可用，脚本如实报错。此时按优先级降级：
+
+1. 若环境提供生图模型：用「精确描述该 SVG 的结构与文字」的提示词生成 PNG **预览**，在 result.json 标注
+   `model-generated`，并在 `verification`/`uncertainty` 写明「SVG 为内容事实来源，PNG 为模型预览」；
+2. 若也无生图模型：SVG 仍是完整交付物，在 `uncertainty` 写明「PNG 未能生成（无渲染器）」。
+
+**不要**把「未生成的 PNG」谎报为已生成，也不要用生图模型重画 SVG 冒充栅格化。
 
 ## 结果契约（result.json）
 
